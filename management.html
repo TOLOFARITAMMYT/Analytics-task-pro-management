@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnalyticTask - Dashboard Analytics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="management.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>AnalyticTask</h1>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Navigation</h3>
+                <div class="nav-item active" data-view="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-view="tasks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Task Management</span>
+                </div>
+                <div class="nav-item" data-view="projects">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Projects</span>
+                </div>
+                <div class="nav-item" data-view="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Analytics Views</h3>
+                <div class="nav-item" data-filter="daily">
+                    <i class="fas fa-calendar-day"></i>
+                    <span>Daily Report</span>
+                </div>
+                <div class="nav-item" data-filter="weekly">
+                    <i class="fas fa-calendar-week"></i>
+                    <span>Weekly Report</span>
+                </div>
+                <div class="nav-item" data-filter="monthly">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Monthly Report</span>
+                </div>
+                <div class="nav-item" data-filter="team">
+                    <i class="fas fa-users"></i>
+                    <span>Team Performance</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Quick Filters</h3>
+                <div class="nav-item" data-filter="overdue">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Overdue Tasks</span>
+                </div>
+                <div class="nav-item" data-filter="high-priority">
+                    <i class="fas fa-fire"></i>
+                    <span>High Priority</span>
+                </div>
+                <div class="nav-item" data-filter="completed">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Recently Completed</span>
+                </div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="avatar">JD</div>
+                <div>
+                    <div style="font-weight: 600;">John Doe</div>
+                    <div style="font-size: 0.9rem; color: var(--gray);">Analytics Manager</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="main-content">
+            <!-- Dashboard View -->
+            <div class="view active" id="dashboard-view">
+                <div class="header">
+                    <h2>Analytics Dashboard</h2>
+                    <div class="header-actions">
+                        <div style="display: flex; gap: 10px;">
+                            <select id="time-period" style="padding: 8px 15px; border-radius: 8px; border: 2px solid #eaeaea;">
+                                <option value="week">This Week</option>
+                                <option value="month" selected>This Month</option>
+                                <option value="quarter">This Quarter</option>
+                                <option value="year">This Year</option>
+                            </select>
+                            <button class="btn btn-primary" id="export-report">
+                                <i class="fas fa-download"></i> Export Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="overview-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(67, 97, 238, 0.1); color: var(--primary);">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="total-tasks">0</h3>
+                            <p>Total Tasks</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(76, 201, 240, 0.1); color: var(--success);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="completed-tasks">0</h3>
+                            <p>Completed Tasks</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(248, 150, 30, 0.1); color: var(--warning);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="overdue-tasks">0</h3>
+                            <p>Overdue Tasks</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(231, 57, 70, 0.1); color: var(--danger);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="high-priority-tasks">0</h3>
+                            <p>High Priority</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="quick-action" id="quick-add-task">
+                        <i class="fas fa-plus-circle"></i>
+                        <div>
+                            <h4 style="color: var(--dark);">Add New Task</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">Create a new task</p>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-action" id="quick-view-projects">
+                        <i class="fas fa-project-diagram"></i>
+                        <div>
+                            <h4 style="color: var(--dark);">View Projects</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">See all projects</p>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-action" id="quick-analytics">
+                        <i class="fas fa-chart-pie"></i>
+                        <div>
+                            <h4 style="color: var(--dark);">Performance</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">View detailed analytics</p>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-action" id="quick-team">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <h4 style="color: var(--dark);">Team</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">View team performance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="tabs">
+                    <div class="tab active" data-tab="overview">Overview</div>
+                    <div class="tab" data-tab="performance">Performance</div>
+                    <div class="tab" data-tab="distribution">Distribution</div>
+                    <div class="tab" data-tab="timeline">Timeline</div>
+                </div>
+
+                <div class="charts-container">
+                    <!-- Task Status Distribution Chart -->
+                    <div class="chart-card" data-tab="distribution">
+                        <div class="chart-header">
+                            <h3>Task Status Distribution</h3>
+                            <select id="status-chart-type" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ddd;">
+                                <option value="pie">Pie Chart</option>
+                                <option value="doughnut">Doughnut Chart</option>
+                                <option value="bar">Bar Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Task Priority Distribution Chart -->
+                    <div class="chart-card" data-tab="distribution">
+                        <div class="chart-header">
+                            <h3>Task Priority Distribution</h3>
+                            <select id="priority-chart-type" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ddd;">
+                                <option value="bar">Bar Chart</option>
+                                <option value="horizontalBar">Horizontal Bar</option>
+                                <option value="pie">Pie Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Completion Rate Over Time -->
+                    <div class="chart-card" data-tab="timeline" style="grid-column: span 2;">
+                        <div class="chart-header">
+                            <h3>Completion Rate Over Time</h3>
+                            <select id="time-chart-type" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ddd;">
+                                <option value="line">Line Chart</option>
+                                <option value="area">Area Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Files Created Over Time -->
+                    <div class="chart-card" data-tab="timeline">
+                        <div class="chart-header">
+                            <h3>Files Created Over Time</h3>
+                            <select id="files-chart-type" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ddd;">
+                                <option value="line">Line Chart</option>
+                                <option value="area">Area Chart</option>
+                                <option value="bar">Bar Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="filesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Project Performance Chart -->
+                    <div class="chart-card" data-tab="performance" style="grid-column: span 2;">
+                        <div class="chart-header">
+                            <h3>Project Performance</h3>
+                            <select id="project-chart-type" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ddd;">
+                                <option value="bar">Bar Chart</option>
+                                <option value="radar">Radar Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="projectChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Grid -->
+                <div class="analytics-grid">
+                    <!-- Team Performance -->
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-users"></i> Team Performance</h3>
+                        <div id="team-performance">
+                            <!-- Team performance data will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-history"></i> Recent Activities</h3>
+                        <ul class="analytics-list" id="recent-activities">
+                            <!-- Recent activities will be loaded here -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Project Performance Details -->
+                <div class="project-performance">
+                    <h3>Project Performance Details</h3>
+                    <div class="performance-grid" id="project-performance-details">
+                        <!-- Project performance details will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Time Analytics -->
+                <div class="time-analytics">
+                    <h3>Time Analytics</h3>
+                    <div class="time-stats">
+                        <div class="time-stat">
+                            <h4 id="avg-completion-time">0h</h4>
+                            <p>Avg Completion Time</p>
+                        </div>
+                        <div class="time-stat">
+                            <h4 id="tasks-today">0</h4>
+                            <p>Tasks Due Today</p>
+                        </div>
+                        <div class="time-stat">
+                            <h4 id="tasks-week">0</h4>
+                            <p>Tasks This Week</p>
+                        </div>
+                        <div class="time-stat">
+                            <h4 id="productivity-score">0%</h4>
+                            <p>Productivity Score</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Calendar -->
+                <div class="calendar-mini">
+                    <div class="calendar-header">
+                        <h3>October 2023</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" id="prev-month-mini">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="btn btn-secondary" id="today-mini">
+                                Today
+                            </button>
+                            <button class="btn btn-secondary" id="next-month-mini">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-days" id="mini-calendar">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Management View -->
+            <div class="view" id="tasks-view" style="display: none;">
+                <!-- Task management view content -->
+            </div>
+
+            <!-- Projects View -->
+            <div class="view" id="projects-view" style="display: none;">
+                <!-- Projects view content -->
+            </div>
+
+            <!-- Analytics View -->
+            <div class="view" id="analytics-view" style="display: none;">
+                <!-- Detailed analytics view -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <div class="notification-content">
+            <h4 id="notification-title">Success</h4>
+            <p id="notification-message">Operation completed successfully</p>
+        </div>
+    </div>
+
+    <script src="management.js"></script>
+</body>
+</html>
